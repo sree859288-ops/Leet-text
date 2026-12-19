@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leet Text">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Leet Text</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1b2030;--muted:#aab2c5;--accent:#8b9cff;--line:#30384d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#171d2c,#0d1018 65%);color:#f5f6fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:48px;height:48px;border-radius:15px;background:#293252;display:grid;place-items:center;font-size:24px}h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.card{background:rgba(27,32,48,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+label,.label{display:block;font-weight:650;margin-bottom:10px}textarea{width:100%;min-height:116px;resize:vertical;border:1px solid var(--line);border-radius:13px;background:#111624;color:white;padding:13px;font:16px/1.5 inherit;outline:none}textarea:focus{border-color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.muted{color:var(--muted);font-size:13px}
+select{background:#111624;color:white;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:15px}
+button{border:0;border-radius:13px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{width:100%;background:var(--accent);color:#10131c;margin-top:14px}.secondary{background:#30384d;color:white}.copy{width:100%;background:#b8f0c5;color:#102018;margin-top:12px}
+.output{min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere;background:#111624;border:1px solid var(--line);border-radius:13px;padding:14px;line-height:1.65}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">⌁</div><div><h1>LEET TEXT</h1><p>Turn ordinary messages into coded-looking text</p></div></header>
+<section class="card">
+<label for="message">Your normal message</label>
+<textarea id="message" placeholder="Type your English message here...">I miss you more than you know. Sometimes silence says everything.</textarea>
+<div class="row"><span class="muted" id="count">0 characters</span><button class="secondary" id="clear" type="button">Clear</button></div>
+<div class="row"><label for="level" style="margin:0">Conversion difficulty</label><select id="level"><option value="easy">Easy</option><option value="extreme" selected>Extreme</option></select></div>
+<div class="row"><label for="random" style="margin:0">Random character mixing</label><input id="random" type="checkbox" checked style="width:22px;height:22px"></div>
+<button class="primary" id="convert" type="button">✦ Convert message</button>
+</section>
+<section class="card">
+<div class="label">Your converted message</div>
+<div class="output" id="output" aria-live="polite">Your converted message will appear here...</div>
+<button class="copy" id="copy" type="button">Copy converted message</button>
+<div class="row"><span class="muted" id="status">Ready</span><button class="secondary" id="share" type="button">Share</button></div>
+</section>
+<footer>Playful text obfuscation only — not secure encryption.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const maps={
+ easy:{a:["4"],e:["3"],i:["1"],o:["0"],s:["5"],t:["7"],b:["8"]},
+ extreme:{a:["4","@"],b:["8","|3"],c:["(","<"],e:["3","€"],g:["6","9"],h:["#","|-|"],i:["1","!","|"],l:["1","|"],n:["И","/\\\\"],o:["0","()"],r:["12","®"],s:["5","$"],t:["7","+"],u:["µ","(_)"],z:["2"]}
+};
+function encode(){
+ const src=$("message").value, map=maps[$("level").value], random=$("random").checked;
+ let out="";
+ for(const ch of src){
+  const choices=map[ch.toLowerCase()];
+  if(choices){const v=choices[random?Math.floor(Math.random()*choices.length):0];out+=v;}
+  else out+=ch;
+ }
+ out=out.replace(/\band\b/gi,"4ND").replace(/\bfor\b/gi,"F0R").replace(/\bto\b/gi,"2").replace(/\byou\b/gi,"Y0U");
+ $("output").textContent=out||"Your converted message will appear here...";
+ $("status").textContent="Converted";
+}
+$("convert").addEventListener("click",encode);
+$("clear").addEventListener("click",()=>{$("message").value="";$("output").textContent="Your converted message will appear here...";$("count").textContent="0 characters";$("status").textContent="Cleared";});
+$("message").addEventListener("input",()=>{$("count").textContent=$("message").value.length+" characters";});
+$("copy").addEventListener("click",async()=>{
+ const text=$("output").textContent;
+ try{await navigator.clipboard.writeText(text);$("status").textContent="Copied to clipboard";}
+ catch(e){$("status").textContent="Select the converted text and copy it";}
+});
+$("share").addEventListener("click",async()=>{
+ const text=$("output").textContent;
+ if(navigator.share){try{await navigator.share({text});}catch(e){}}
+ else {try{await navigator.clipboard.writeText(text);$("status").textContent="Copied — paste into your message";}catch(e){$("status").textContent="Sharing isn't supported here";}}
+});
+$("count").textContent=$("message").value.length+" characters";
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
